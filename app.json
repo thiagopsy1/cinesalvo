@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "CineSalvo",
+    "slug": "cinesalvo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#060814"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cinesalvo.app"
+    },
+    "android": {
+      "package": "com.cinesalvo.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#051B2D"
+      },
+      "navigationBar": {
+        "backgroundColor": "#F52E3D",
+        "barStyle": "light-content"
+      },
+      "softwareKeyboardLayoutMode": "pan"
+    },
+    "web": {
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-font",
+      "expo-sharing",
+      "./plugins/withReleaseSigning",
+      "./plugins/withCmakeVersion"
+    ]
+  }
+}
