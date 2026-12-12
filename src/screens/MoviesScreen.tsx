@@ -58,7 +58,7 @@ export const MoviesScreen: React.FC = () => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Linha de Título com opção de visualização (3 pontinhos -> Miniaturas | Lista) */}
+          {/* Linha de Título com opção de visualização (Miniaturas | Lista) */}
           <CatalogHeaderBar
             prefixText="Catálogo: "
             titleText="Filmes"

@@ -7,6 +7,9 @@ import {
   ViewStyle,
 } from 'react-native';
 
+// Tempo segurando até disparar o toque longo (o padrão do React Native é 500 ms)
+const LONG_PRESS_DELAY = 250;
+
 interface AnimatedPressableProps {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -54,6 +57,7 @@ export const AnimatedPressable: React.FC<AnimatedPressableProps> = ({
       disabled={disabled}
       onPress={onPress}
       onLongPress={onLongPress}
+      delayLongPress={LONG_PRESS_DELAY}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       style={[

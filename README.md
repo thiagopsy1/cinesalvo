@@ -16,10 +16,10 @@ O CineSalvo é um app para guardar os filmes e séries que você quer assistir. 
 - **Lista pessoal** separada em filmes e séries, com os últimos adicionados na tela inicial
 - **Categorias** (Ação, Comédia, Drama, Terror e mais 15) com a contagem de títulos de cada uma
 - **Detalhes** de cada título: sinopse, trailer e onde assistir
-- **Marcar como assistido** (segure o dedo sobre um título na tela inicial)
+- **Marcar como assistido** (segure o dedo sobre um título na tela inicial); os assistidos vão para o fim da lista
 - **Enviar** um título para amigos pelo compartilhamento do próprio celular
-- **Perfil opcional**: nome e foto, só se você quiser
-- **Backup da lista**: exporte e importe tudo em um arquivo, pelas Configurações
+- **Perfil opcional**: nome de usuário e foto, só se você quiser
+- **Backup da lista**: exporte e importe tudo em um arquivo, pela tela de Perfil
 - **Sem conta e sem servidor**: os dados ficam apenas no aparelho
 
 ## Baixar para Android

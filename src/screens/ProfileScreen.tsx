@@ -4,7 +4,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -14,23 +14,19 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { AppBackground } from '../components/AppBackground';
+import { BackupSection } from '../components/BackupSection';
 import { GlobalHeader } from '../components/GlobalHeader';
+import { TmdbCredit } from '../components/TmdbCredit';
 import { useApp } from '../context/AppContext';
 import { COLORS, RADIUS, SPACING } from '../theme/colors';
 
 export const ProfileScreen: React.FC = () => {
   const { user, updateProfile, showPopup } = useApp();
 
-  const [name, setName] = useState(user.name);
-  const [phone, setPhone] = useState(user.phone);
-  const [email, setEmail] = useState(user.email);
   const [username, setUsername] = useState(user.username);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
 
   useEffect(() => {
-    setName(user.name);
-    setPhone(user.phone);
-    setEmail(user.email);
     setUsername(user.username);
     setAvatarUrl(user.avatarUrl);
   }, [user]);
@@ -71,19 +67,10 @@ export const ProfileScreen: React.FC = () => {
 
   const handleSave = async () => {
     Keyboard.dismiss();
-    const formattedUsername = username.trim()
-      ? username.trim().startsWith('@')
-        ? username.trim()
-        : `@${username.trim()}`
-      : user.username;
+    const trimmed = username.trim();
+    const formattedUsername = trimmed && !trimmed.startsWith('@') ? `@${trimmed}` : trimmed;
 
-    await updateProfile({
-      name: name.trim() || user.name,
-      phone: phone.trim(),
-      email: email.trim() || user.email,
-      username: formattedUsername,
-      avatarUrl,
-    });
+    await updateProfile({ username: formattedUsername, avatarUrl });
     showPopup({
       title: 'Perfil Atualizado!',
       message: 'Suas alterações de perfil foram salvas com sucesso.',
@@ -102,7 +89,12 @@ export const ProfileScreen: React.FC = () => {
           style={styles.flexOne}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <Pressable style={styles.contentContainer} onPress={Keyboard.dismiss}>
+          <ScrollView
+            style={styles.flexOne}
+            contentContainerStyle={styles.contentContainer}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             {/* Título "Editar Perfil" centralizado 35px abaixo do topo (Anexo 1) */}
             <View style={styles.topHeader}>
               <Text style={styles.screenTitle}>Editar Perfil</Text>
@@ -131,57 +123,7 @@ export const ProfileScreen: React.FC = () => {
               </View>
             </View>
 
-            {/* Card Agrupado de Dados mais compacto para caber sem scroll (Anexo 1) */}
             <View style={styles.groupedCard}>
-              {/* Linha 1: Nome */}
-              <View style={styles.cardRow}>
-                <Text style={styles.rowLabel}>Nome</Text>
-                <TextInput
-                  style={styles.rowInput}
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Seu nome (opcional)"
-                  placeholderTextColor={COLORS.placeholder}
-                  selectionColor={COLORS.primary}
-                />
-              </View>
-
-              <View style={styles.divider} />
-
-              {/* Linha 2: Telefone */}
-              <View style={styles.cardRow}>
-                <Text style={styles.rowLabel}>Telefone</Text>
-                <TextInput
-                  style={styles.rowInput}
-                  value={phone}
-                  onChangeText={setPhone}
-                  keyboardType="phone-pad"
-                  placeholder="Opcional"
-                  placeholderTextColor={COLORS.placeholder}
-                  selectionColor={COLORS.primary}
-                />
-              </View>
-
-              <View style={styles.divider} />
-
-              {/* Linha 3: Email */}
-              <View style={styles.cardRow}>
-                <Text style={styles.rowLabel}>Email</Text>
-                <TextInput
-                  style={styles.rowInput}
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  placeholder="Opcional"
-                  placeholderTextColor={COLORS.placeholder}
-                  selectionColor={COLORS.primary}
-                />
-              </View>
-
-              <View style={styles.divider} />
-
-              {/* Linha 4: Username */}
               <View style={styles.cardRow}>
                 <Text style={styles.rowLabel}>Username</Text>
                 <TextInput
@@ -204,7 +146,10 @@ export const ProfileScreen: React.FC = () => {
             >
               <Text style={styles.saveButtonText}>Salvar alteração</Text>
             </TouchableOpacity>
-          </Pressable>
+
+            <BackupSection />
+            <TmdbCredit />
+          </ScrollView>
         </KeyboardAvoidingView>
       </View>
     </AppBackground>
@@ -220,10 +165,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    flex: 1,
     paddingHorizontal: 20,
     paddingTop: 35,
-    paddingBottom: SPACING.bottomTabPadding,
+    paddingBottom: SPACING.bottomTabPadding + 16,
   },
   topHeader: {
     alignItems: 'center',
@@ -309,11 +253,6 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     textAlign: 'right',
     paddingVertical: 0,
-  },
-  divider: {
-    width: '100%',
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
   },
   saveButton: {
     width: '100%',

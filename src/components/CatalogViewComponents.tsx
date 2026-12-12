@@ -1,7 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  Dimensions,
-  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,8 +14,6 @@ import {
 } from './CustomIcons';
 import { COLORS } from '../theme/colors';
 import { MediaItem } from '../types';
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export type CatalogViewMode = 'grid' | 'list';
 
@@ -36,23 +32,8 @@ export const CatalogHeaderBar: React.FC<CatalogHeaderBarProps> = ({
   viewMode,
   onChangeViewMode,
 }) => {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const handleSelectMode = (mode: CatalogViewMode) => {
-    onChangeViewMode(mode);
-    setMenuOpen(false);
-  };
-
   return (
     <View style={styles.headerWrapper}>
-      {/* Backdrop transparente para fechar o menu de visualização ao tocar fora */}
-      {menuOpen && (
-        <Pressable
-          style={styles.outsideBackdrop}
-          onPress={() => setMenuOpen(false)}
-        />
-      )}
-
       <View style={styles.headerTitleRow}>
         <View style={styles.titleLeftGroup}>
           {leftIcon && <View style={styles.sectionIconBox}>{leftIcon}</View>}
@@ -62,71 +43,33 @@ export const CatalogHeaderBar: React.FC<CatalogHeaderBarProps> = ({
           </Text>
         </View>
 
-        {/* Botão 3 pontinhos verticais (Anexo 2) */}
-        <TouchableOpacity
-          style={styles.moreDotsButton}
-          activeOpacity={0.75}
-          hitSlop={{ top: 10, bottom: 10, left: 12, right: 12 }}
-          onPress={() => setMenuOpen((prev) => !prev)}
-        >
-          <Ionicons name="ellipsis-vertical" size={21} color={COLORS.white} />
-        </TouchableOpacity>
-      </View>
-
-      {/* Menu Flutuante: Miniaturas | Lista (Anexo 3) */}
-      {menuOpen && (
-        <View style={styles.dropdownMenuCard}>
-          {/* Opção 1: Miniaturas */}
+        {/* Troca direta da visualização: Miniaturas | Lista */}
+        <View style={styles.viewModeGroup}>
           <TouchableOpacity
-            style={styles.dropdownOptionRow}
-            activeOpacity={0.8}
-            onPress={() => handleSelectMode('grid')}
+            style={styles.viewModeButton}
+            activeOpacity={0.75}
+            hitSlop={{ top: 8, bottom: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="Ver em miniaturas"
+            accessibilityState={{ selected: viewMode === 'grid' }}
+            onPress={() => onChangeViewMode('grid')}
           >
-            <View style={styles.dropdownOptionLeft}>
-              <GridFourIcon
-                size={18}
-                color={viewMode === 'grid' ? COLORS.primary : COLORS.white}
-              />
-              <Text
-                style={[
-                  styles.dropdownOptionText,
-                  viewMode === 'grid' && styles.dropdownOptionTextActive,
-                ]}
-              >
-                Miniaturas
-              </Text>
-            </View>
-            {viewMode === 'grid' && (
-              <Ionicons name="checkmark" size={20} color={COLORS.primary} />
-            )}
+            <GridFourIcon size={20} color={viewMode === 'grid' ? COLORS.primary : COLORS.white} />
           </TouchableOpacity>
-
-          {/* Opção 2: Lista */}
+          <View style={styles.viewModeSeparator} />
           <TouchableOpacity
-            style={styles.dropdownOptionRow}
-            activeOpacity={0.8}
-            onPress={() => handleSelectMode('list')}
+            style={styles.viewModeButton}
+            activeOpacity={0.75}
+            hitSlop={{ top: 8, bottom: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="Ver em lista"
+            accessibilityState={{ selected: viewMode === 'list' }}
+            onPress={() => onChangeViewMode('list')}
           >
-            <View style={styles.dropdownOptionLeft}>
-              <ListBulletIcon
-                size={18}
-                color={viewMode === 'list' ? COLORS.primary : COLORS.white}
-              />
-              <Text
-                style={[
-                  styles.dropdownOptionText,
-                  viewMode === 'list' && styles.dropdownOptionTextActive,
-                ]}
-              >
-                Lista
-              </Text>
-            </View>
-            {viewMode === 'list' && (
-              <Ionicons name="checkmark" size={20} color={COLORS.primary} />
-            )}
+            <ListBulletIcon size={20} color={viewMode === 'list' ? COLORS.primary : COLORS.white} />
           </TouchableOpacity>
         </View>
-      )}
+      </View>
     </View>
   );
 };
@@ -206,15 +149,6 @@ const styles = StyleSheet.create({
     zIndex: 30,
     marginBottom: 14,
   },
-  outsideBackdrop: {
-    position: 'absolute',
-    top: -150,
-    left: -40,
-    width: SCREEN_WIDTH + 80,
-    height: SCREEN_HEIGHT,
-    backgroundColor: 'transparent',
-    zIndex: 35,
-  },
   headerTitleRow: {
     height: 26,
     flexDirection: 'row',
@@ -242,47 +176,21 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     fontWeight: '700',
   },
-  moreDotsButton: {
-    width: 32,
+  viewModeGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: -10,
+  },
+  viewModeButton: {
+    width: 40,
     height: 32,
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  dropdownMenuCard: {
-    position: 'absolute',
-    top: -10,
-    right: 0,
-    width: 196,
-    backgroundColor: '#26262B',
-    borderRadius: 12,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    zIndex: 40,
-    elevation: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.45,
-    shadowRadius: 12,
-  },
-  dropdownOptionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-  },
-  dropdownOptionLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  dropdownOptionText: {
-    color: COLORS.white,
-    fontSize: 14.5,
-    fontWeight: '400',
-  },
-  dropdownOptionTextActive: {
-    color: COLORS.primary,
-    fontWeight: '700',
+  viewModeSeparator: {
+    width: 1,
+    height: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
   },
   listCardContainer: {
     width: '100%',

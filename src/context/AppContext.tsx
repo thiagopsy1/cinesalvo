@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MediaItem, UserProfile } from '../types';
 import { enrichWatchlistWithTMDB } from '../services/tmdb';
@@ -68,9 +68,6 @@ const migrateLegacyStorage = async () => {
 
 const EMPTY_USER_PROFILE: UserProfile = {
   id: 'local',
-  name: '',
-  phone: '',
-  email: '',
   username: '',
   avatarUrl: '',
 };
@@ -122,7 +119,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const parsedUser: Partial<UserProfile> = JSON.parse(savedUser);
           // Perfil antigo de visitante não é dado do usuário: começa em branco
           if (parsedUser.id !== 'guest-user') {
-            setUser({ ...EMPTY_USER_PROFILE, ...parsedUser });
+            const profile: UserProfile = {
+              id: parsedUser.id ?? EMPTY_USER_PROFILE.id,
+              username: parsedUser.username ?? '',
+              avatarUrl: parsedUser.avatarUrl ?? '',
+            };
+            setUser(profile);
+            // Versões antigas guardavam nome, telefone e email: regrava sem eles
+            const serialized = JSON.stringify(profile);
+            if (serialized !== savedUser) {
+              AsyncStorage.setItem(STORAGE_KEYS.USER, serialized).catch(() => {});
+            }
           }
         }
         if (savedWatchlist) {
@@ -148,6 +155,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     loadInitialState();
   }, []);
+
+  // Assistidos aparecem no fim. A ordem salva não muda, então desmarcar devolve
+  // o título ao lugar de antes.
+  const orderedWatchlist = useMemo(
+    () => [
+      ...watchlist.filter((item) => !item.watched),
+      ...watchlist.filter((item) => item.watched),
+    ],
+    [watchlist]
+  );
 
   const clearLastAddedId = () => {
     setLastAddedId(null);
@@ -275,7 +292,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         user,
         updateProfile,
-        watchlist,
+        watchlist: orderedWatchlist,
         addToWatchlist,
         removeFromWatchlist,
         removeByTmdbId,

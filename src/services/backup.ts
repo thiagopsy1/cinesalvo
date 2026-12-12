@@ -61,12 +61,7 @@ export const parseBackup = (text: string): BackupData => {
 
   const rawProfile = data.profile as Record<string, unknown> | undefined;
   const profile = rawProfile
-    ? {
-        name: asString(rawProfile.name),
-        phone: asString(rawProfile.phone),
-        email: asString(rawProfile.email),
-        username: asString(rawProfile.username),
-      }
+    ? { username: asString(rawProfile.username) }
     : undefined;
 
   const rawSettings = data.settings as Record<string, unknown> | undefined;

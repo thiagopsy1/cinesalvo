@@ -24,9 +24,6 @@ export interface MediaItem {
 
 export interface UserProfile {
   id: string;
-  name: string;
-  phone: string;
-  email: string;
   username: string;
   avatarUrl?: string;
 }
